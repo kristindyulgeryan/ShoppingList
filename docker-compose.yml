@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  mongo:
+    image: mongo:latest
+    container_name: mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: max
+      MONGO_INITDB_ROOT_PASSWORD: secret
+    volumes:
+      - data:/data/db
+    networks:
+      - shoppinglist
+
+  backend:
+    image: kristin1985/shoppinglist-backend
+    container_name: backend
+    ports:
+      - "80:80"
+    volumes:
+      - logs:/app/logs
+      - ./backend/node_modules:/app/node_modules
+      - ./frontend/src:/app/src
+    environment:
+      - MONGO_URI=mongodb://max:secret@mongo:27017/list-products?authSource=admin
+    networks:
+      - shoppinglist
+    depends_on:
+      - mongo
+
+  frontend:
+    image: kristin1985/shoppinglist-frontend
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+    networks:
+      - shoppinglist
+
+volumes:
+  data:
+  logs:
+
+networks:
+  shoppinglist:
+    external: true
+    name: shoppinglist
